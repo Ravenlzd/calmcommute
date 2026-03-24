@@ -1,0 +1,38 @@
+name: CalmCommute
+options:
+  createIntermediateGroups: true
+settings:
+  base:
+    PRODUCT_NAME: CalmCommute
+    PRODUCT_BUNDLE_IDENTIFIER: com.example.CalmCommute
+    SWIFT_VERSION: 5.10
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.1.0
+targets:
+  CalmCommute:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App
+        excludes:
+          - CalmCommute.xcodeproj
+      - path: Shared
+      - path: Views
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: CalmCommute
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSLocationWhenInUseUsageDescription: CalmCommute uses your location to understand commute routes and suggest calmer alternatives.
+        NSMotionUsageDescription: CalmCommute uses motion activity to detect how you are commuting and measure trip strain.
+        NSBluetoothAlwaysUsageDescription: CalmCommute can use nearby Bluetooth devices to infer commute context like headphones, car, or smartwatch.
+        NSHealthShareUsageDescription: CalmCommute can read selected health signals, like heart rate, to estimate commute stress.
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: 1
+        INFOPLIST_FILE: App/Info.plist
+    scheme:
+      testTargets: []
