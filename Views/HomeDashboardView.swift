@@ -256,6 +256,37 @@ struct HomeDashboardView: View {
                     }
                     .padding(.top, 4)
                 }
+
+                divider
+                    .padding(.vertical, 4)
+
+                Text("Server Upload")
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.ink)
+
+                HStack(spacing: 12) {
+                    Button {
+                        Task {
+                            await viewModel.uploadCurrentCommute()
+                        }
+                    } label: {
+                        actionButtonLabel("Upload Data", tint: AppTheme.forest, filled: false)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        Task {
+                            await viewModel.fetchLatestCommute()
+                        }
+                    } label: {
+                        actionButtonLabel("Fetch Data", tint: AppTheme.clay, filled: false)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Text(viewModel.uploadStatus)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.ink.opacity(0.7))
             }
         }
     }

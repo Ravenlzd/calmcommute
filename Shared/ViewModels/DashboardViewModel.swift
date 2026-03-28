@@ -19,12 +19,14 @@ final class DashboardViewModel: ObservableObject {
     @Published var hasStartedCommute: Bool
     @Published var mapStyleSelection: Int
     @Published var recentTrips: [CommuteLogEntry]
+    @Published var uploadStatus: String
     @AppStorage("calmcommute.locationEnabled") var locationEnabled = true
     @AppStorage("calmcommute.motionEnabled") var motionEnabled = true
     @AppStorage("calmcommute.bluetoothEnabled") var bluetoothEnabled = true
     @AppStorage("calmcommute.healthEnabled") var healthEnabled = false
 
     private let engine = CommuteRecommendationEngine()
+    private let uploadService = CommuteUploadService()
     private let historyKey = "calmcommute.recentTrips"
 
     init(snapshot: CommuteSnapshot = PreviewData.sampleSnapshot) {
@@ -34,6 +36,7 @@ final class DashboardViewModel: ObservableObject {
         self.hasStartedCommute = false
         self.mapStyleSelection = 0
         self.recentTrips = []
+        self.uploadStatus = "Nothing uploaded yet"
         self.recommendation = engine.recommend(for: snapshot)
         loadRecentTrips()
     }
@@ -72,6 +75,40 @@ final class DashboardViewModel: ObservableObject {
     func clearRecentTrips() {
         recentTrips = []
         UserDefaults.standard.removeObject(forKey: historyKey)
+    }
+
+    func uploadCurrentCommute() async {
+        let payload = CommuteUpload(
+            routeName: displayedRouteName,
+            eta: displayedTravelMinutes,
+            stressLevel: displayedStressLevel,
+            mode: snapshot.mode.title,
+            timestamp: .now
+        )
+
+        do {
+            _ = try await uploadService.upload(payload)
+            await MainActor.run {
+                uploadStatus = "Upload successful"
+            }
+        } catch {
+            await MainActor.run {
+                uploadStatus = "Upload failed: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    func fetchLatestCommute() async {
+        do {
+            let latest = try await uploadService.fetchLatest()
+            await MainActor.run {
+                uploadStatus = "Fetched: \(latest.routeName), ETA \(latest.eta)m"
+            }
+        } catch {
+            await MainActor.run {
+                uploadStatus = "Fetch failed: \(error.localizedDescription)"
+            }
+        }
     }
 
     var displayedRouteName: String {
