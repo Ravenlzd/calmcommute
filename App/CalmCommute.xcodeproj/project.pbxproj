@@ -14,7 +14,7 @@
 		7823C5692074A3565A4037D1 /* CommuteRecommendationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1A39C181C5778CAEB113F2 /* CommuteRecommendationEngine.swift */; };
 		79ED134B7C162B6B6991BC62 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB571E3D81E0422ABEEA882 /* ContentView.swift */; };
 		EC5E797D2C494EC14DFA690E /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 574852FA9ADF8BCD2D8329A4 /* DashboardViewModel.swift */; };
-		F1B3FD361658B08C18EB74F9 /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 924E2FB5D777D40E1A49F4C5 /* PreviewData.swift */; };
+		F1B3FD361658B08C18EB74F9 /* Preview\.swift in Sources */ = {isa = PBXBuildFile; fileRef = 924E2FB5D777D40E1A49F4C5 /* PreviewData.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,7 +36,6 @@
 			children = (
 				A445E918747104C7D13736D4 /* Models */,
 				431A46C862CFC088E7588E04 /* Preview */,
-				92105E3648ABC91F263D70A4 /* Services */,
 				4856272167D236F71D07DF53 /* Theme */,
 				C9F02E59F8A1662C2C3970FC /* ViewModels */,
 			);
@@ -64,6 +63,7 @@
 			isa = PBXGroup;
 			children = (
 				5E83FA524C0782E983D07CED /* AppTheme.swift */,
+				92105E3648ABC91F263D70A4 /* Services */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
@@ -147,8 +147,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = 1B0DBC987603D81E0B9EFE55 /* Build configuration list for PBXProject "CalmCommute" */;
 			developmentRegion = en;
