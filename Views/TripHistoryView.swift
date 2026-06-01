@@ -34,6 +34,13 @@ struct TripHistoryView: View {
             Text("Use this screen to see the latest route choices and stress trends from your demo trips.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink.opacity(0.72))
+
+            HStack(spacing: 12) {
+                insightBox(title: "Trips", value: viewModel.tripCountText)
+                insightBox(title: "Avg Stress", value: viewModel.averageStressText)
+                insightBox(title: "Minutes", value: viewModel.totalCommuteMinutesText)
+            }
+            .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
@@ -100,5 +107,22 @@ struct TripHistoryView: View {
                     .stroke(Color.white.opacity(0.75), lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.04), radius: 14, y: 8)
+    }
+
+    private func insightBox(title: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(AppTheme.forest.opacity(0.78))
+            Text(value)
+                .font(.headline)
+                .foregroundStyle(AppTheme.ink)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white.opacity(0.78))
+        )
     }
 }

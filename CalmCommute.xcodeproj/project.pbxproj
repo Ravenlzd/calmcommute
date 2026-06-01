@@ -11,10 +11,12 @@
 		18CB14FC1659B68DEE3AFCDA /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E83FA524C0782E983D07CED /* AppTheme.swift */; };
 		340CD08499747213DC6DBAE4 /* CalmCommuteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 151D8E234C0861FBAAF0D91E /* CalmCommuteApp.swift */; };
 		44C01679D53F4F269A6607EE /* TripHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 168A9DC23CCFC273AFA91E99 /* TripHistoryView.swift */; };
+		537514C8821A4B07DB928AA1 /* RoutePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 917364729E2248EA608694C1 /* RoutePlan.swift */; };
 		564CA9D9E1086E3686C94292 /* CommuteSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDD3BA7416DD1DFE2193304 /* CommuteSnapshot.swift */; };
 		7823C5692074A3565A4037D1 /* CommuteRecommendationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1A39C181C5778CAEB113F2 /* CommuteRecommendationEngine.swift */; };
 		789D16233D383B2413D70675 /* CommuteUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C655522FD1441DF0D38C59B /* CommuteUpload.swift */; };
 		79ED134B7C162B6B6991BC62 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB571E3D81E0422ABEEA882 /* ContentView.swift */; };
+		7A54DCACAF35656DF4F8AC37 /* SharedDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1969B77925F8BB74CA336399 /* SharedDataView.swift */; };
 		823540DEBF263A7BB9261B16 /* HomeDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0C788B51C55471EE62E8F3 /* HomeDashboardView.swift */; };
 		9882320D98F32596A98933E1 /* CommuteUploadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3988C61674DF100C7C3CAB25 /* CommuteUploadService.swift */; };
 		EC5E797D2C494EC14DFA690E /* DashboardViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 574852FA9ADF8BCD2D8329A4 /* DashboardViewModel.swift */; };
@@ -25,6 +27,7 @@
 /* Begin PBXFileReference section */
 		151D8E234C0861FBAAF0D91E /* CalmCommuteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalmCommuteApp.swift; sourceTree = "<group>"; };
 		168A9DC23CCFC273AFA91E99 /* TripHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripHistoryView.swift; sourceTree = "<group>"; };
+		1969B77925F8BB74CA336399 /* SharedDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDataView.swift; sourceTree = "<group>"; };
 		1B0C788B51C55471EE62E8F3 /* HomeDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeDashboardView.swift; sourceTree = "<group>"; };
 		3988C61674DF100C7C3CAB25 /* CommuteUploadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteUploadService.swift; sourceTree = "<group>"; };
 		3FDD3BA7416DD1DFE2193304 /* CommuteSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteSnapshot.swift; sourceTree = "<group>"; };
@@ -34,10 +37,11 @@
 		5C655522FD1441DF0D38C59B /* CommuteUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteUpload.swift; sourceTree = "<group>"; };
 		5E83FA524C0782E983D07CED /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		8E36C766ED6F169FBC52280B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		917364729E2248EA608694C1 /* RoutePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePlan.swift; sourceTree = "<group>"; };
 		924E2FB5D777D40E1A49F4C5 /* PreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewData.swift; sourceTree = "<group>"; };
 		AD1A39C181C5778CAEB113F2 /* CommuteRecommendationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteRecommendationEngine.swift; sourceTree = "<group>"; };
 		B237E0D256F7EF3D7A44FCAB /* CommuteRecommendation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteRecommendation.swift; sourceTree = "<group>"; };
-		B313D182D14B2DB8285B06F3 /* CalmCommute.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CalmCommute.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B313D182D14B2DB8285B06F3 /* CalmCommute.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CalmCommute.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -93,6 +97,7 @@
 				B237E0D256F7EF3D7A44FCAB /* CommuteRecommendation.swift */,
 				3FDD3BA7416DD1DFE2193304 /* CommuteSnapshot.swift */,
 				5C655522FD1441DF0D38C59B /* CommuteUpload.swift */,
+				917364729E2248EA608694C1 /* RoutePlan.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -129,6 +134,7 @@
 				4EB571E3D81E0422ABEEA882 /* ContentView.swift */,
 				1B0C788B51C55471EE62E8F3 /* HomeDashboardView.swift */,
 				58237E0A37D7A66F3CA8BF68 /* PrivacyControlsView.swift */,
+				1969B77925F8BB74CA336399 /* SharedDataView.swift */,
 				168A9DC23CCFC273AFA91E99 /* TripHistoryView.swift */,
 			);
 			path = Views;
@@ -162,8 +168,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = 1B0DBC987603D81E0B9EFE55 /* Build configuration list for PBXProject "CalmCommute" */;
 			developmentRegion = en;
@@ -201,6 +205,8 @@
 				823540DEBF263A7BB9261B16 /* HomeDashboardView.swift in Sources */,
 				F1B3FD361658B08C18EB74F9 /* PreviewData.swift in Sources */,
 				FD62840BFC5499C66B07445C /* PrivacyControlsView.swift in Sources */,
+				537514C8821A4B07DB928AA1 /* RoutePlan.swift in Sources */,
+				7A54DCACAF35656DF4F8AC37 /* SharedDataView.swift in Sources */,
 				44C01679D53F4F269A6607EE /* TripHistoryView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -212,7 +218,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/CalmCommute.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 5DF8YHWBV5;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -293,7 +301,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/CalmCommute.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 5DF8YHWBV5;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (

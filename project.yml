@@ -30,9 +30,15 @@ targets:
         NSMotionUsageDescription: CalmCommute uses motion activity to detect how you are commuting and measure trip strain.
         NSBluetoothAlwaysUsageDescription: CalmCommute can use nearby Bluetooth devices to infer commute context like headphones, car, or smartwatch.
         NSHealthShareUsageDescription: CalmCommute can read selected health signals, like heart rate, to estimate commute stress.
+        NSLocalNetworkUsageDescription: CalmCommute discovers the laptop dashboard on your local network so commute data can sync automatically.
+        NSBonjourServices:
+          - _calmcommute._tcp
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
     settings:
       base:
         TARGETED_DEVICE_FAMILY: 1
         INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/CalmCommute.entitlements
     scheme:
       testTargets: []

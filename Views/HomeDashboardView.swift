@@ -3,7 +3,9 @@ import MapKit
 
 struct HomeDashboardView: View {
     @ObservedObject var viewModel: DashboardViewModel
+    @Environment(\.openURL) private var openURL
     @State private var mapPosition: MapCameraPosition = .automatic
+    @FocusState private var destinationFieldFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -31,9 +33,17 @@ struct HomeDashboardView: View {
                     }
                     .font(.subheadline.weight(.semibold))
                 }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        destinationFieldFocused = false
+                    }
+                    .font(.headline.weight(.semibold))
+                }
             }
         }
         .task {
+            await viewModel.startAutomaticUpdates()
             focusMap()
         }
         .onChange(of: viewModel.displayedRouteName) { _, _ in
@@ -89,14 +99,83 @@ struct HomeDashboardView: View {
             VStack(alignment: .leading, spacing: 16) {
                 sectionTitle("Next Commute")
 
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 10) {
+                        TextField("Search destination", text: $viewModel.destinationQuery)
+                            .textInputAutocapitalization(.words)
+                            .submitLabel(.route)
+                            .foregroundStyle(AppTheme.ink)
+                            .tint(AppTheme.forest)
+                            .focused($destinationFieldFocused)
+                            .padding(.horizontal, 14)
+                            .frame(height: 46)
+                            .background(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .fill(Color.white.opacity(0.82))
+                            )
+                            .onSubmit {
+                                Task {
+                                    await viewModel.planRoute()
+                                    focusMap()
+                                }
+                            }
+
+                        Button {
+                            viewModel.requestCurrentLocation()
+                        } label: {
+                            Image(systemName: "location.fill")
+                                .font(.headline)
+                                .foregroundStyle(.white)
+                                .frame(width: 46, height: 46)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .fill(AppTheme.forest)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Use current location")
+                    }
+
+                    Button {
+                        Task {
+                            await viewModel.planRoute()
+                            focusMap()
+                        }
+                    } label: {
+                        HStack {
+                            if viewModel.isPlanningRoute {
+                                ProgressView()
+                                    .tint(.white)
+                            } else {
+                                Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
+                            }
+                            Text(viewModel.isPlanningRoute ? "Planning route" : "Calculate route")
+                        }
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(AppTheme.clay)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(viewModel.isPlanningRoute)
+
+                    Text(viewModel.routeStatus)
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.ink.opacity(0.68))
+                }
+
                 VStack(spacing: 0) {
                     HStack {
-                        routeText("From", "Home")
+                        routeText("From", viewModel.currentLocationName)
                         Spacer()
                         Image(systemName: "arrow.right")
                             .foregroundStyle(AppTheme.forest)
                         Spacer()
-                        routeText("To", "University")
+                        routeText("To", viewModel.destinationName)
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 14)
@@ -106,12 +185,14 @@ struct HomeDashboardView: View {
                     HStack(spacing: 0) {
                         metricBox(title: "ETA", value: "\(viewModel.displayedTravelMinutes) min")
                         verticalDivider
-                        metricBox(title: "Mode", value: modeLabel)
+                        modePicker
                     }
 
                     divider
 
                     infoLine("Route", value: viewModel.displayedRouteName)
+                    divider
+                    infoLine("Distance", value: viewModel.routeDistanceText)
                     divider
                     infoLine("Crowd level", value: viewModel.crowdLevelText)
                     divider
@@ -179,11 +260,11 @@ struct HomeDashboardView: View {
                 }
 
                 Map(position: $mapPosition, interactionModes: .all) {
-                    Annotation("Home", coordinate: viewModel.homeCoordinate) {
+                    Annotation(viewModel.currentLocationName, coordinate: viewModel.sourceCoordinate) {
                         markerBubble(symbol: "house.fill", tint: AppTheme.clay)
                     }
 
-                    Annotation("University", coordinate: viewModel.universityCoordinate) {
+                    Annotation(viewModel.destinationName, coordinate: viewModel.universityCoordinate) {
                         markerBubble(symbol: "flag.fill", tint: AppTheme.forest)
                     }
 
@@ -226,20 +307,39 @@ struct HomeDashboardView: View {
                     .foregroundStyle(AppTheme.ink.opacity(0.72))
 
                 HStack(spacing: 12) {
-                    Button {
-                        viewModel.chooseCalmerRoute()
-                        focusMap()
-                    } label: {
-                        actionButtonLabel("Calmer route", tint: AppTheme.forest, filled: viewModel.isUsingCalmerRoute)
-                    }
-                    .buttonStyle(.plain)
+                    if viewModel.hasStartedCommute {
+                        Button {
+                            viewModel.finishCommute()
+                        } label: {
+                            actionButtonLabel("Finish trip", tint: AppTheme.forest, filled: true)
+                        }
+                        .buttonStyle(.plain)
 
-                    Button {
-                        viewModel.startCommute()
-                    } label: {
-                        actionButtonLabel(viewModel.hasStartedCommute ? "In progress" : "Start", tint: AppTheme.clay, filled: true)
+                        Button {
+                            viewModel.cancelCommute()
+                        } label: {
+                            actionButtonLabel("Cancel", tint: AppTheme.clay, filled: false)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Button {
+                            viewModel.chooseCalmerRoute()
+                            focusMap()
+                        } label: {
+                            actionButtonLabel("Calmer route", tint: AppTheme.forest, filled: viewModel.isUsingCalmerRoute)
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            viewModel.startCommute()
+                            if let directionsURL = viewModel.appleMapsDirectionsURL {
+                                openURL(directionsURL)
+                            }
+                        } label: {
+                            actionButtonLabel("Start trip", tint: AppTheme.clay, filled: true)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
 
                 if viewModel.hasStartedCommute {
@@ -247,7 +347,7 @@ struct HomeDashboardView: View {
                         HStack {
                             Text("Trip progress")
                             Spacer()
-                            Text("\(Int(viewModel.progressValue * 100))%")
+                            Text(viewModel.tripElapsedText)
                                 .fontWeight(.semibold)
                         }
                         .font(.subheadline)
@@ -260,29 +360,9 @@ struct HomeDashboardView: View {
                 divider
                     .padding(.vertical, 4)
 
-                Text("Server Upload")
+                Text("Laptop Sync")
                     .font(.headline)
                     .foregroundStyle(AppTheme.ink)
-
-                HStack(spacing: 12) {
-                    Button {
-                        Task {
-                            await viewModel.uploadCurrentCommute()
-                        }
-                    } label: {
-                        actionButtonLabel("Upload Data", tint: AppTheme.forest, filled: false)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        Task {
-                            await viewModel.fetchLatestCommute()
-                        }
-                    } label: {
-                        actionButtonLabel("Fetch Data", tint: AppTheme.clay, filled: false)
-                    }
-                    .buttonStyle(.plain)
-                }
 
                 Text(viewModel.uploadStatus)
                     .font(.footnote)
@@ -546,6 +626,27 @@ struct HomeDashboardView: View {
         case .stationary:
             return "Waiting"
         }
+    }
+
+    private var modePicker: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Mode")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(AppTheme.forest.opacity(0.8))
+            Picker("Mode", selection: Binding(
+                get: { viewModel.snapshot.mode },
+                set: { viewModel.setMode($0) }
+            )) {
+                ForEach(CommuteMode.allCases) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(AppTheme.ink)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
     }
 
     private var stressLabel: String {

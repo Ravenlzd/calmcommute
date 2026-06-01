@@ -7,7 +7,6 @@ struct PrivacyControlsView: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 18) {
-                    summaryCard
                     controlsCard
                 }
                 .padding(.horizontal, 18)
@@ -20,31 +19,13 @@ struct PrivacyControlsView: View {
         }
     }
 
-    private var summaryCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Sensitive Data Controls")
-                .font(.caption.weight(.bold))
-                .tracking(1)
-                .foregroundStyle(AppTheme.forest.opacity(0.8))
-
-            Text(viewModel.privacySummary)
-                .font(.title2.weight(.bold))
-                .foregroundStyle(AppTheme.ink)
-
-            Text("This demo keeps controls visible so the user understands which signals help the app make commute recommendations.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.ink.opacity(0.72))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
-        .background(cardBackground)
-    }
-
+    
     private var controlsCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Permissions")
                 .font(.system(size: 24, weight: .bold, design: .serif))
                 .foregroundStyle(AppTheme.ink)
+
 
             toggleRow(
                 title: "Location",
@@ -81,6 +62,20 @@ struct PrivacyControlsView: View {
                     set: { viewModel.healthEnabled = $0 }
                 )
             )
+
+            Button(role: .destructive) {
+                viewModel.deleteAllLocalData()
+            } label: {
+                Label("Delete local commute data", systemImage: "trash")
+                    .font(.headline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+            }
+            .buttonStyle(.bordered)
+
+            Text(viewModel.uploadStatus)
+                .font(.footnote)
+                .foregroundStyle(AppTheme.ink.opacity(0.68))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)

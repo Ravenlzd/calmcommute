@@ -26,8 +26,19 @@
 	<string>CalmCommute can read selected health signals, like heart rate, to estimate commute stress.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>CalmCommute uses your location to understand commute routes and suggest calmer alternatives.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>CalmCommute discovers the laptop dashboard on your local network so commute data can sync automatically.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>CalmCommute uses motion activity to detect how you are commuting and measure trip strain.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_calmcommute._tcp</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

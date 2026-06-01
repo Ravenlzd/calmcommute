@@ -38,6 +38,24 @@ swiftc Demo/CalmCommuteDemo.swift Shared/Models/CommuteSnapshot.swift Shared/Mod
 ./Demo/calmcommute-demo
 ```
 
+## Run the laptop backend
+
+Start the backend from the repo root:
+
+```bash
+node Backend/server.js
+```
+
+Open the dashboard on your Mac:
+
+```text
+http://localhost:8080
+```
+
+The terminal also prints a `Phone URL`, for example `http://192.168.1.20:8080`. Put that URL into the app under `Privacy > Laptop Backend`, then tap `Save backend address`.
+
+On the iPhone, calculate a route and tap `Save` in the commute screen. The laptop dashboard will show the latest consented payload.
+
 ## Notes
 
 - The current app uses mock data so the UI is stable and demo-ready.
