@@ -417,7 +417,7 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
     }
 
     var displayedStressLevel: Int {
-        selectedStressLevel + 2
+        selectedStressLevel
     }
 
     var displayedHeartRate: Int? {
@@ -428,14 +428,14 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
 
     var crowdLevelText: String {
         if isUsingCalmerRoute {
-            return displayedStressLevel >= 7 ? "Moderate" : "Light"
+            return displayedStressLevel >= 5 ? "Moderate" : "Light"
         }
 
-        if displayedStressLevel >= 8 {
+        if displayedStressLevel >= 5 {
             return "Full"
         }
 
-        if displayedStressLevel >= 6 {
+        if displayedStressLevel >= 3 {
             return "Moderate"
         }
 
@@ -459,7 +459,7 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
     }
 
     var departureRecommendation: String {
-        if displayedStressLevel >= 8 && !isUsingCalmerRoute {
+        if displayedStressLevel >= 5 && !isUsingCalmerRoute {
             return "Leave \(snapshot.departureDelayMinutes) minutes later for a calmer trip."
         }
 
@@ -479,7 +479,7 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
     }
 
     var readinessScore: Int {
-        let base = 88 - max(displayedStressLevel - 4, 0) * 7 - (isUsingCalmerRoute ? 0 : 5)
+        let base = 88 - max(displayedStressLevel - 3, 0) * 8 - (isUsingCalmerRoute ? 0 : 5)
         return max(54, min(base, 96))
     }
 
@@ -557,7 +557,7 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
     var localHistorySummaryText: String {
         guard !recentTrips.isEmpty else { return "No saved trip history yet" }
         return recentTrips
-            .map { "\($0.routeName) - \($0.travelMinutes) min, stress \($0.stressLevel)/10" }
+            .map { "\($0.routeName) - \($0.travelMinutes) min, stress \($0.stressLevel)/6" }
             .joined(separator: "\n")
     }
 

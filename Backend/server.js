@@ -40,7 +40,7 @@ function dashboardHtml() {
       const route = escapeHtml(item.routeName || "Unknown route");
       const destination = escapeHtml(item.destinationName || "");
       const eta = escapeHtml(String(item.eta ?? "-"));
-      const stress = escapeHtml(String(item.stressLevel ?? "-"));
+      const stress = escapeHtml(String(normalizeStress(item.stressLevel) ?? "-"));
       const mode = escapeHtml(item.mode || "-");
       const heartRate = escapeHtml(item.heartRate ? `${item.heartRate} bpm` : "Not shared");
       const bluetooth = escapeHtml(item.bluetoothStatus || "Not shared");
@@ -52,7 +52,7 @@ function dashboardHtml() {
         <td>${time}</td>
         <td><strong>${route}</strong><small>${destination}</small></td>
         <td>${eta} min</td>
-        <td>${stress}/10</td>
+        <td>${stress}/6</td>
         <td>${mode}</td>
         <td>${heartRate}</td>
         <td>${bluetooth}<small>${health}</small></td>
@@ -71,20 +71,20 @@ function dashboardHtml() {
   <title>CalmCommute Dashboard</title>
   <style>
     :root {
-      --ink: #172524;
-      --muted: #60716d;
+      --ink: #050505;
+      --muted: #5f5f5f;
       --panel: #ffffff;
-      --line: #d9e2de;
-      --forest: #3c725f;
-      --clay: #b96f4d;
-      --wash: #eef4f2;
+      --line: #d7d7d7;
+      --forest: #050505;
+      --clay: #3a3a3a;
+      --wash: #f3f3f3;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: var(--ink);
-      background: linear-gradient(135deg, #f6f3ec, #eaf3f5);
+      background: #f5f5f5;
     }
     main {
       width: min(1280px, calc(100vw - 32px));
@@ -104,7 +104,7 @@ function dashboardHtml() {
       padding: 10px 14px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: rgba(255,255,255,0.7);
+      background: white;
       font-weight: 700;
     }
     .grid {
@@ -113,11 +113,10 @@ function dashboardHtml() {
       gap: 18px;
     }
     section {
-      background: rgba(255,255,255,0.82);
-      border: 1px solid rgba(255,255,255,0.75);
+      background: white;
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 18px;
-      box-shadow: 0 12px 30px rgba(23,37,36,0.06);
     }
     h2 { margin: 0 0 14px; font-size: 20px; }
     table { width: 100%; border-collapse: collapse; }
@@ -272,7 +271,7 @@ const server = http.createServer(async (request, response) => {
     try {
       const body = await readBody(request);
       const payload = JSON.parse(body || "{}");
-      const entry = { ...payload, receivedAt: new Date().toISOString() };
+      const entry = normalizeUpload({ ...payload, receivedAt: new Date().toISOString() });
       uploads.unshift(entry);
       uploads.splice(25);
       saveUploads();
@@ -329,7 +328,7 @@ function advertiseBonjour() {
 function loadUploads() {
   try {
     const data = fs.readFileSync(storagePath, "utf8");
-    return JSON.parse(data);
+    return JSON.parse(data).map(normalizeUpload);
   } catch {
     return [];
   }
@@ -337,4 +336,20 @@ function loadUploads() {
 
 function saveUploads() {
   fs.writeFileSync(storagePath, JSON.stringify(uploads, null, 2));
+}
+
+function normalizeUpload(upload) {
+  return {
+    ...upload,
+    stressLevel: normalizeStress(upload.stressLevel),
+  };
+}
+
+function normalizeStress(value) {
+  const stress = Number(value);
+  if (!Number.isFinite(stress)) {
+    return null;
+  }
+
+  return Math.max(1, Math.min(6, Math.round(stress)));
 }

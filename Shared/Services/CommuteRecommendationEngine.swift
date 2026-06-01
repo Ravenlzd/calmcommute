@@ -3,7 +3,7 @@ import Foundation
 struct CommuteRecommendationEngine {
     func recommend(for snapshot: CommuteSnapshot) -> CommuteRecommendation {
         let routeTimeSaving = snapshot.currentTravelMinutes - snapshot.alternateTravelMinutes
-        let elevatedStress = snapshot.stressLevel >= 7 || (snapshot.heartRate ?? 0) >= 105
+        let elevatedStress = snapshot.stressLevel >= 5 || (snapshot.heartRate ?? 0) >= 105
 
         if elevatedStress && routeTimeSaving >= 4 {
             return CommuteRecommendation(

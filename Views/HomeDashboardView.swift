@@ -16,7 +16,6 @@ struct HomeDashboardView: View {
                     stressCheckCard
                     mapCard
                     actionsCard
-                    companionCard
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 16)
@@ -26,13 +25,6 @@ struct HomeDashboardView: View {
             .navigationTitle("CalmCommute")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Demo") {
-                        viewModel.refreshDemo()
-                        focusMap()
-                    }
-                    .font(.subheadline.weight(.semibold))
-                }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") {
@@ -52,42 +44,22 @@ struct HomeDashboardView: View {
     }
 
     private var backgroundLayer: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(red: 0.96, green: 0.95, blue: 0.90),
-                    Color(red: 0.92, green: 0.95, blue: 0.97)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            Circle()
-                .fill(AppTheme.sand.opacity(0.35))
-                .frame(width: 220, height: 220)
-                .offset(x: 130, y: -270)
-
-            Circle()
-                .fill(AppTheme.mist.opacity(0.6))
-                .frame(width: 260, height: 260)
-                .offset(x: -150, y: 320)
-        }
+        AppTheme.background
     }
 
     private var heroCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(viewModel.statusTitle)
-                .font(.caption.weight(.bold))
-                .tracking(1.1)
-                .foregroundStyle(AppTheme.forest.opacity(0.8))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
 
             Text(viewModel.hasStartedCommute ? "You’re on your way." : "Plan a calmer trip.")
-                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(AppTheme.ink)
 
             Text(viewModel.statusSummary)
                 .font(.subheadline)
-                .foregroundStyle(AppTheme.ink.opacity(0.72))
+                .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(22)
@@ -105,13 +77,14 @@ struct HomeDashboardView: View {
                             .textInputAutocapitalization(.words)
                             .submitLabel(.route)
                             .foregroundStyle(AppTheme.ink)
-                            .tint(AppTheme.forest)
+                            .tint(AppTheme.ink)
                             .focused($destinationFieldFocused)
                             .padding(.horizontal, 14)
                             .frame(height: 46)
                             .background(
                                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .fill(Color.white.opacity(0.82))
+                                    .fill(AppTheme.panel)
+                                    .stroke(AppTheme.line, lineWidth: 1)
                             )
                             .onSubmit {
                                 Task {
@@ -129,7 +102,7 @@ struct HomeDashboardView: View {
                                 .frame(width: 46, height: 46)
                                 .background(
                                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                        .fill(AppTheme.forest)
+                                        .fill(AppTheme.ink)
                                 )
                         }
                         .buttonStyle(.plain)
@@ -157,7 +130,7 @@ struct HomeDashboardView: View {
                         .padding(.vertical, 13)
                         .background(
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(AppTheme.clay)
+                                .fill(AppTheme.ink)
                         )
                     }
                     .buttonStyle(.plain)
@@ -165,7 +138,7 @@ struct HomeDashboardView: View {
 
                     Text(viewModel.routeStatus)
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.ink.opacity(0.68))
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
 
                 VStack(spacing: 0) {
@@ -173,7 +146,7 @@ struct HomeDashboardView: View {
                         routeText("From", viewModel.currentLocationName)
                         Spacer()
                         Image(systemName: "arrow.right")
-                            .foregroundStyle(AppTheme.forest)
+                            .foregroundStyle(AppTheme.secondaryText)
                         Spacer()
                         routeText("To", viewModel.destinationName)
                     }
@@ -261,15 +234,15 @@ struct HomeDashboardView: View {
 
                 Map(position: $mapPosition, interactionModes: .all) {
                     Annotation(viewModel.currentLocationName, coordinate: viewModel.sourceCoordinate) {
-                        markerBubble(symbol: "house.fill", tint: AppTheme.clay)
+                        markerBubble(symbol: "location.fill", tint: AppTheme.ink)
                     }
 
                     Annotation(viewModel.destinationName, coordinate: viewModel.universityCoordinate) {
-                        markerBubble(symbol: "flag.fill", tint: AppTheme.forest)
+                        markerBubble(symbol: "flag.fill", tint: AppTheme.ink)
                     }
 
                     MapPolyline(coordinates: viewModel.displayedRouteCoordinates)
-                        .stroke(viewModel.isUsingCalmerRoute ? AppTheme.forest : AppTheme.ink, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+                        .stroke(AppTheme.ink, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
                 }
                 .mapStyle(viewModel.mapStyleSelection == 0 ? .standard(elevation: .realistic) : .hybrid)
                 .frame(height: 250)
@@ -296,7 +269,7 @@ struct HomeDashboardView: View {
     private var actionsCard: some View {
         card {
             VStack(alignment: .leading, spacing: 14) {
-                sectionTitle("Recommendations")
+                sectionTitle("Trip")
 
                 Text(viewModel.recommendation.title)
                     .font(.title3.weight(.semibold))
@@ -304,21 +277,21 @@ struct HomeDashboardView: View {
 
                 Text(viewModel.recommendation.summary)
                     .font(.subheadline)
-                    .foregroundStyle(AppTheme.ink.opacity(0.72))
+                    .foregroundStyle(AppTheme.secondaryText)
 
                 HStack(spacing: 12) {
                     if viewModel.hasStartedCommute {
                         Button {
                             viewModel.finishCommute()
                         } label: {
-                            actionButtonLabel("Finish trip", tint: AppTheme.forest, filled: true)
+                            actionButtonLabel("Finish trip", tint: AppTheme.ink, filled: true)
                         }
                         .buttonStyle(.plain)
 
                         Button {
                             viewModel.cancelCommute()
                         } label: {
-                            actionButtonLabel("Cancel", tint: AppTheme.clay, filled: false)
+                            actionButtonLabel("Cancel", tint: AppTheme.ink, filled: false)
                         }
                         .buttonStyle(.plain)
                     } else {
@@ -326,7 +299,7 @@ struct HomeDashboardView: View {
                             viewModel.chooseCalmerRoute()
                             focusMap()
                         } label: {
-                            actionButtonLabel("Calmer route", tint: AppTheme.forest, filled: viewModel.isUsingCalmerRoute)
+                            actionButtonLabel("Calmer route", tint: AppTheme.ink, filled: viewModel.isUsingCalmerRoute)
                         }
                         .buttonStyle(.plain)
 
@@ -336,7 +309,7 @@ struct HomeDashboardView: View {
                                 openURL(directionsURL)
                             }
                         } label: {
-                            actionButtonLabel("Start trip", tint: AppTheme.clay, filled: true)
+                            actionButtonLabel("Start trip", tint: AppTheme.ink, filled: true)
                         }
                         .buttonStyle(.plain)
                     }
@@ -352,7 +325,7 @@ struct HomeDashboardView: View {
                         }
                         .font(.subheadline)
                         ProgressView(value: viewModel.progressValue)
-                            .tint(AppTheme.forest)
+                            .tint(AppTheme.ink)
                     }
                     .padding(.top, 4)
                 }
@@ -366,89 +339,26 @@ struct HomeDashboardView: View {
 
                 Text(viewModel.uploadStatus)
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.ink.opacity(0.7))
+                    .foregroundStyle(AppTheme.secondaryText)
             }
         }
-    }
-
-    private var companionCard: some View {
-        card {
-            HStack(alignment: .top, spacing: 16) {
-                watchMock
-
-                VStack(alignment: .leading, spacing: 10) {
-                    sectionTitle("Watch Companion")
-
-                    Text("A quick-glance version mirrors the same route, ETA, crowd level, and stress trend for the commute.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.ink.opacity(0.72))
-
-                    Label(viewModel.displayedRouteName, systemImage: "location")
-                    Label("\(viewModel.displayedTravelMinutes) min ETA", systemImage: "clock")
-                    Label("Crowd: \(viewModel.crowdLevelText)", systemImage: "person.3")
-                    Label(viewModel.hasStartedCommute ? "Live trip running" : "Ready to start", systemImage: "applewatch")
-                }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AppTheme.ink)
-            }
-        }
-    }
-
-    private var watchMock: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 38, style: .continuous)
-                .fill(Color(red: 0.83, green: 0.87, blue: 0.89))
-                .frame(width: 112, height: 220)
-
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(Color(red: 0.63, green: 0.67, blue: 0.71))
-                .frame(width: 126, height: 150)
-
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(Color.white)
-                .frame(width: 104, height: 128)
-                .overlay(
-                    VStack(spacing: 0) {
-                        watchText("To Uni", size: 13, weight: .medium)
-                        divider.frame(width: 80)
-                        watchText("\(viewModel.displayedTravelMinutes) min", size: 18, weight: .bold)
-                        divider.frame(width: 80)
-                        watchText("Crowd: \(viewModel.crowdLevelText.uppercased())", size: 9, weight: .regular)
-                        divider.frame(width: 80)
-                        watchText("Stress: \(stressArrow)", size: 9, weight: .regular)
-                        divider.frame(width: 80)
-                        Text(viewModel.hasStartedCommute ? "Live" : "Start")
-                            .font(.system(size: 11, weight: .semibold))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 5)
-                            .background(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .stroke(AppTheme.ink, lineWidth: 1.2)
-                            )
-                            .padding(.top, 7)
-                    }
-                    .padding(.vertical, 8)
-                )
-        }
-        .frame(width: 126, height: 220)
     }
 
     private var cardShell: some View {
-        RoundedRectangle(cornerRadius: 30, style: .continuous)
-            .fill(Color.white.opacity(0.78))
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(AppTheme.panel)
             .overlay(
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .stroke(Color.white.opacity(0.7), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(AppTheme.line, lineWidth: 1)
             )
-            .shadow(color: .black.opacity(0.05), radius: 18, y: 10)
     }
 
     private var infoPanel: some View {
-        RoundedRectangle(cornerRadius: 26, style: .continuous)
-            .fill(Color.white.opacity(0.78))
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(AppTheme.panel)
             .overlay(
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .stroke(AppTheme.line, lineWidth: 1.4)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(AppTheme.line, lineWidth: 1)
             )
     }
 
@@ -457,19 +367,18 @@ struct HomeDashboardView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background(
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .fill(Color(red: 0.89, green: 0.94, blue: 0.95).opacity(0.88))
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(AppTheme.panel)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 30, style: .continuous)
-                            .stroke(Color.white.opacity(0.7), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(AppTheme.line, lineWidth: 1)
                     )
             )
-            .shadow(color: .black.opacity(0.05), radius: 16, y: 8)
     }
 
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 24, weight: .bold, design: .serif))
+            .font(.title3.weight(.bold))
             .foregroundStyle(AppTheme.ink)
     }
 
@@ -477,7 +386,7 @@ struct HomeDashboardView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(AppTheme.forest.opacity(0.8))
+                .foregroundStyle(AppTheme.secondaryText)
             Text(value)
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(AppTheme.ink)
@@ -488,7 +397,7 @@ struct HomeDashboardView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(AppTheme.forest.opacity(0.8))
+                .foregroundStyle(AppTheme.secondaryText)
             Text(value)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(AppTheme.ink)
@@ -501,7 +410,7 @@ struct HomeDashboardView: View {
     private func infoLine(_ title: String, value: String) -> some View {
         HStack {
             Text(title)
-                .foregroundStyle(AppTheme.ink.opacity(0.72))
+                .foregroundStyle(AppTheme.secondaryText)
             Spacer()
             Text(value)
                 .fontWeight(.semibold)
@@ -516,7 +425,7 @@ struct HomeDashboardView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(AppTheme.forest.opacity(0.78))
+                .foregroundStyle(AppTheme.secondaryText)
             Text(value)
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
@@ -525,7 +434,7 @@ struct HomeDashboardView: View {
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.white.opacity(0.75))
+                .fill(AppTheme.mist)
         )
     }
 
@@ -547,7 +456,7 @@ struct HomeDashboardView: View {
                 .padding(.vertical, 12)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(active ? AppTheme.forest : Color.white.opacity(0.72))
+                        .fill(active ? AppTheme.ink : AppTheme.mist)
                 )
         }
         .buttonStyle(.plain)
@@ -561,23 +470,12 @@ struct HomeDashboardView: View {
             .padding(.vertical, 14)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(filled ? tint : Color.white.opacity(0.78))
+                    .fill(filled ? tint : AppTheme.panel)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(tint, lineWidth: filled ? 0 : 1.4)
             )
-    }
-
-    private func watchText(_ value: String, size: CGFloat, weight: Font.Weight) -> some View {
-        HStack {
-            Text(value)
-                .font(.system(size: size, weight: weight))
-                .foregroundStyle(AppTheme.ink)
-            Spacer()
-        }
-        .padding(.horizontal, 10)
-        .frame(height: 24)
     }
 
     private func focusMap() {
@@ -615,24 +513,11 @@ struct HomeDashboardView: View {
             .frame(width: 1)
     }
 
-    private var modeLabel: String {
-        switch viewModel.snapshot.mode {
-        case .walking:
-            return "Walking"
-        case .driving:
-            return "Driving"
-        case .cycling:
-            return "Cycling"
-        case .stationary:
-            return "Waiting"
-        }
-    }
-
     private var modePicker: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Mode")
                 .font(.caption.weight(.bold))
-                .foregroundStyle(AppTheme.forest.opacity(0.8))
+                .foregroundStyle(AppTheme.secondaryText)
             Picker("Mode", selection: Binding(
                 get: { viewModel.snapshot.mode },
                 set: { viewModel.setMode($0) }
@@ -651,9 +536,9 @@ struct HomeDashboardView: View {
 
     private var stressLabel: String {
         switch viewModel.displayedStressLevel {
-        case 0...4:
+        case 1...2:
             return "Low"
-        case 5...7:
+        case 3...4:
             return "Moderate"
         default:
             return "Elevated"
@@ -668,7 +553,4 @@ struct HomeDashboardView: View {
         return "Unavailable"
     }
 
-    private var stressArrow: String {
-        viewModel.displayedStressLevel >= 7 ? "↑" : "→"
-    }
 }

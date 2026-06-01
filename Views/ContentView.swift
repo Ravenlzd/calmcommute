@@ -14,13 +14,8 @@ struct ContentView: View {
                 .tabItem {
                     Label("History", systemImage: "clock.arrow.circlepath")
                 }
-
-            PrivacyControlsView(viewModel: viewModel)
-                .tabItem {
-                    Label("Privacy", systemImage: "hand.raised.fill")
-                }
         }
-        .tint(AppTheme.forest)
+        .tint(AppTheme.ink)
     }
 }
 

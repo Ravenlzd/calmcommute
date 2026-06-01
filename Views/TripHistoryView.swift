@@ -23,17 +23,16 @@ struct TripHistoryView: View {
     private var overviewCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Trip activity")
-                .font(.caption.weight(.bold))
-                .tracking(1)
-                .foregroundStyle(AppTheme.forest.opacity(0.8))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
 
             Text("Recent commute sessions saved on this device.")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(AppTheme.ink)
 
-            Text("Use this screen to see the latest route choices and stress trends from your demo trips.")
+            Text("Route choices and stress trends from recent trips.")
                 .font(.subheadline)
-                .foregroundStyle(AppTheme.ink.opacity(0.72))
+                .foregroundStyle(AppTheme.secondaryText)
 
             HStack(spacing: 12) {
                 insightBox(title: "Trips", value: viewModel.tripCountText)
@@ -51,7 +50,7 @@ struct TripHistoryView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Recent Trips")
-                    .font(.system(size: 24, weight: .bold, design: .serif))
+                    .font(.title3.weight(.bold))
 
                 Spacer()
 
@@ -78,18 +77,18 @@ struct TripHistoryView: View {
                             Spacer()
                             Text(trip.startedAt.formatted(date: .omitted, time: .shortened))
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(AppTheme.forest)
+                                .foregroundStyle(AppTheme.secondaryText)
                         }
 
-                        Text("\(trip.travelMinutes) min • Stress \(trip.stressLevel)/10 • Crowd \(trip.crowdLevel)")
+                        Text("\(trip.travelMinutes) min - Stress \(trip.stressLevel)/6 - Crowd \(trip.crowdLevel)")
                             .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink.opacity(0.72))
+                            .foregroundStyle(AppTheme.secondaryText)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14)
                     .background(
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(Color.white.opacity(0.78))
+                            .fill(AppTheme.mist)
                     )
                 }
             }
@@ -100,20 +99,19 @@ struct TripHistoryView: View {
     }
 
     private var cardBackground: some View {
-        RoundedRectangle(cornerRadius: 30, style: .continuous)
-            .fill(Color.white.opacity(0.82))
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(AppTheme.panel)
             .overlay(
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .stroke(Color.white.opacity(0.75), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(AppTheme.line, lineWidth: 1)
             )
-            .shadow(color: .black.opacity(0.04), radius: 14, y: 8)
     }
 
     private func insightBox(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(AppTheme.forest.opacity(0.78))
+                .foregroundStyle(AppTheme.secondaryText)
             Text(value)
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
@@ -122,7 +120,7 @@ struct TripHistoryView: View {
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.white.opacity(0.78))
+                .fill(AppTheme.mist)
         )
     }
 }
