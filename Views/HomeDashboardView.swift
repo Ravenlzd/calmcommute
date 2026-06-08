@@ -53,7 +53,7 @@ struct HomeDashboardView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppTheme.secondaryText)
 
-            Text(viewModel.hasStartedCommute ? "You’re on your way." : "Plan a calmer trip.")
+            Text(viewModel.hasStartedCommute ? "Commute in progress" : "Plan a calmer route")
                 .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(AppTheme.ink)
 

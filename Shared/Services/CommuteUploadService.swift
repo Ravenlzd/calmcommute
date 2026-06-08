@@ -72,6 +72,34 @@ final class CommuteUploadService {
         UserDefaults.standard.removeObject(forKey: storageKey)
     }
 
+    func deleteRemoteUploads() async throws -> String {
+        var failures: [String] = []
+        let baseURLs = await backendCandidates()
+
+        for baseURL in baseURLs {
+            guard let url = URL(string: "\(baseURL)/api/uploads") else { continue }
+
+            var request = URLRequest(url: url)
+            request.httpMethod = "DELETE"
+            request.timeoutInterval = 4
+
+            do {
+                let (_, response) = try await URLSession.shared.data(for: request)
+                guard let httpResponse = response as? HTTPURLResponse,
+                      (200...299).contains(httpResponse.statusCode) else {
+                    throw URLError(.badServerResponse)
+                }
+
+                backendURLString = baseURL
+                return "Laptop dashboard cleared at \(baseURL)"
+            } catch {
+                failures.append("\(baseURL): \(error.localizedDescription)")
+            }
+        }
+
+        throw BackendConnectionError(failures: failures)
+    }
+
     private func backendCandidates() async -> [String] {
         var candidates: [String] = []
 
@@ -109,7 +137,7 @@ private struct BackendConnectionError: LocalizedError {
     }
 }
 
-private final class BackendDiscoveryService: NSObject, NetServiceBrowserDelegate, NetServiceDelegate {
+private final class BackendDiscoveryService: NSObject, NetServiceBrowserDelegate, NetServiceDelegate, @unchecked Sendable {
     private let browser = NetServiceBrowser()
     private var continuation: CheckedContinuation<[URL], Never>?
     private var services: [NetService] = []

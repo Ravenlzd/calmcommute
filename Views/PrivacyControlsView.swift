@@ -66,7 +66,7 @@ struct PrivacyControlsView: View {
             Button(role: .destructive) {
                 viewModel.deleteAllLocalData()
             } label: {
-                Label("Delete local commute data", systemImage: "trash")
+                Label("Delete commute data", systemImage: "trash")
                     .font(.headline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)

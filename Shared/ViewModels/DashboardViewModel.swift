@@ -309,7 +309,20 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
     func deleteAllLocalData() {
         clearRecentTrips()
         uploadService.deleteLatest()
-        uploadStatus = "All local commute data deleted"
+        uploadStatus = "Local commute data deleted"
+
+        Task {
+            do {
+                let result = try await uploadService.deleteRemoteUploads()
+                await MainActor.run {
+                    uploadStatus = "Local data deleted. \(result)"
+                }
+            } catch {
+                await MainActor.run {
+                    uploadStatus = "Local data deleted. Laptop dashboard not cleared: \(error.localizedDescription)"
+                }
+            }
+        }
     }
 
     func saveBackendURL() {

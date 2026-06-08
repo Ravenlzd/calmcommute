@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		05F8577F5F31F1C900B64A48 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0F6B9C781F08624162E267C7 /* Assets.xcassets */; };
 		15B1E7D008E81518060716FC /* CommuteRecommendation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B237E0D256F7EF3D7A44FCAB /* CommuteRecommendation.swift */; };
 		18CB14FC1659B68DEE3AFCDA /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E83FA524C0782E983D07CED /* AppTheme.swift */; };
 		340CD08499747213DC6DBAE4 /* CalmCommuteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 151D8E234C0861FBAAF0D91E /* CalmCommuteApp.swift */; };
@@ -25,6 +26,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0F6B9C781F08624162E267C7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		151D8E234C0861FBAAF0D91E /* CalmCommuteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalmCommuteApp.swift; sourceTree = "<group>"; };
 		168A9DC23CCFC273AFA91E99 /* TripHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripHistoryView.swift; sourceTree = "<group>"; };
 		1969B77925F8BB74CA336399 /* SharedDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDataView.swift; sourceTree = "<group>"; };
@@ -60,6 +62,7 @@
 		1A36553B36D898FAA68DAB1C /* App */ = {
 			isa = PBXGroup;
 			children = (
+				0F6B9C781F08624162E267C7 /* Assets.xcassets */,
 				151D8E234C0861FBAAF0D91E /* CalmCommuteApp.swift */,
 				8E36C766ED6F169FBC52280B /* Info.plist */,
 			);
@@ -148,6 +151,7 @@
 			buildConfigurationList = 2F7441C1B76CF15AA188B7B6 /* Build configuration list for PBXNativeTarget "CalmCommute" */;
 			buildPhases = (
 				0781EB45EA3FF8F5ADF89C39 /* Sources */,
+				19B6A4E9324340E3BA7AC911 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -187,6 +191,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		19B6A4E9324340E3BA7AC911 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				05F8577F5F31F1C900B64A48 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		0781EB45EA3FF8F5ADF89C39 /* Sources */ = {

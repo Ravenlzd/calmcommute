@@ -14,6 +14,16 @@ struct ContentView: View {
                 .tabItem {
                     Label("History", systemImage: "clock.arrow.circlepath")
                 }
+
+            SharedDataView(viewModel: viewModel)
+                .tabItem {
+                    Label("Shared Data", systemImage: "doc.text.magnifyingglass")
+                }
+
+            PrivacyControlsView(viewModel: viewModel)
+                .tabItem {
+                    Label("Privacy", systemImage: "lock.shield")
+                }
         }
         .tint(AppTheme.ink)
     }

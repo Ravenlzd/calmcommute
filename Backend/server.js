@@ -257,6 +257,13 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
+  if (request.method === "DELETE" && request.url === "/api/uploads") {
+    uploads.length = 0;
+    saveUploads();
+    sendJson(response, 200, { ok: true, uploads: uploads.length });
+    return;
+  }
+
   if (request.method === "GET" && request.url === "/api/health") {
     sendJson(response, 200, {
       ok: true,
