@@ -5,25 +5,20 @@ final class CommuteUploadService {
     private let storageKey = "calmcommute.latestUpload"
     private let backendURLKey = "calmcommute.backendURL"
     private let encoder: JSONEncoder
-    private let decoder: JSONDecoder
 
     init() {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted]
         encoder.dateEncodingStrategy = .iso8601
         self.encoder = encoder
-
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        self.decoder = decoder
     }
 
     var backendURLString: String {
         get {
-            UserDefaults.standard.string(forKey: backendURLKey) ?? "http://127.0.0.1:8080"
+            UserDefaults.standard.string(forKey: backendURLKey) ?? ""
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: backendURLKey)
+            UserDefaults.standard.set(Self.normalizedBaseURL(newValue), forKey: backendURLKey)
         }
     }
 
@@ -58,14 +53,6 @@ final class CommuteUploadService {
         }
 
         throw BackendConnectionError(failures: failures)
-    }
-
-    func fetchLatest() async throws -> CommuteUpload {
-        guard let data = UserDefaults.standard.data(forKey: storageKey) else {
-            throw URLError(.fileDoesNotExist)
-        }
-
-        return try decoder.decode(CommuteUpload.self, from: data)
     }
 
     func deleteLatest() {
@@ -107,17 +94,35 @@ final class CommuteUploadService {
             candidates.append(Self.normalizedBaseURL(discoveredURL.absoluteString))
         }
 
-        candidates.append(Self.normalizedBaseURL(backendURLString))
-        candidates.append("http://10.240.48.69:8080")
-        candidates.append("http://169.254.28.133:8080")
+        if !backendURLString.isEmpty {
+            candidates.append(Self.normalizedBaseURL(backendURLString))
+        }
+
+        #if targetEnvironment(simulator)
         candidates.append("http://localhost:8080")
         candidates.append("http://127.0.0.1:8080")
+        #endif
 
         return Array(NSOrderedSet(array: candidates).compactMap { $0 as? String })
     }
 
     private static func normalizedBaseURL(_ value: String) -> String {
         var trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return ""
+        }
+
+        if !trimmed.localizedCaseInsensitiveContains("://") {
+            trimmed = "http://\(trimmed)"
+        }
+
+        if let url = URL(string: trimmed),
+           let scheme = url.scheme,
+           let host = url.host {
+            let port = url.port.map { ":\($0)" } ?? ""
+            return "\(scheme)://\(host)\(port)"
+        }
+
         while trimmed.hasSuffix("/") {
             trimmed.removeLast()
         }

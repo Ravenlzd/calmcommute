@@ -5,7 +5,7 @@ const path = require("path");
 const { spawn } = require("child_process");
 
 const port = Number(process.env.PORT || 8080);
-const storagePath = path.join(__dirname, "uploads.json");
+const storagePath = process.env.UPLOADS_PATH || path.join(__dirname, "uploads.json");
 const uploads = loadUploads();
 
 function sendJson(response, statusCode, payload) {
@@ -308,13 +308,19 @@ server.listen(port, "0.0.0.0", () => {
     .map((item) => item.address);
 
   console.log(`CalmCommute backend running on http://localhost:${port}`);
-  for (const address of addresses) {
-    console.log(`Phone URL: http://${address}:${port}`);
+  if (process.env.HIDE_PHONE_URLS !== "1") {
+    for (const address of addresses) {
+      console.log(`Phone URL: http://${address}:${port}`);
+    }
   }
   advertiseBonjour();
 });
 
 function advertiseBonjour() {
+  if (process.env.DISABLE_BONJOUR === "1") {
+    return;
+  }
+
   const advertiser = spawn("dns-sd", ["-R", "CalmCommute", "_calmcommute._tcp", "local", String(port)], {
     stdio: "ignore",
   });
@@ -342,6 +348,7 @@ function loadUploads() {
 }
 
 function saveUploads() {
+  fs.mkdirSync(path.dirname(storagePath), { recursive: true });
   fs.writeFileSync(storagePath, JSON.stringify(uploads, null, 2));
 }
 

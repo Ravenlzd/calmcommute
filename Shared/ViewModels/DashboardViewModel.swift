@@ -33,7 +33,6 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
     @Published var destinationCoordinate: CLLocationCoordinate2D?
     @Published var routePlans: [RoutePlan]
     @Published var isPlanningRoute: Bool
-    @Published var backendURL: String
     @Published var bluetoothStatus: String
     @Published var healthStatus: String
     @Published private var now: Date
@@ -70,7 +69,6 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
         self.destinationCoordinate = nil
         self.routePlans = []
         self.isPlanningRoute = false
-        self.backendURL = UserDefaults.standard.string(forKey: "calmcommute.backendURL") ?? "http://127.0.0.1:8080"
         self.bluetoothStatus = "Not checked yet"
         self.healthStatus = "Not checked yet"
         self.now = .now
@@ -110,22 +108,6 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
                 self?.queueAutoUpload()
             }
         }
-    }
-
-    func refreshDemo() {
-        snapshot = PreviewData.rotatingSnapshots.randomElement() ?? snapshot
-        selectedStressLevel = min(max(snapshot.stressLevel - 2, 1), 6)
-        isUsingCalmerRoute = false
-        hasStartedCommute = false
-        commuteStartedAt = nil
-        routePlans = []
-        currentCoordinate = nil
-        destinationCoordinate = nil
-        destinationName = "University"
-        currentLocationName = "Current location"
-        routeStatus = "Demo route loaded. Search a destination to calculate real routes."
-        updateRecommendation()
-        queueAutoUpload()
     }
 
     func requestCurrentLocation() {
@@ -255,6 +237,8 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
     }
 
     func setMode(_ mode: CommuteMode) {
+        guard snapshot.mode != mode else { return }
+
         snapshot = CommuteSnapshot(
             currentRouteName: snapshot.currentRouteName,
             alternateRouteName: snapshot.alternateRouteName,
@@ -268,9 +252,19 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
             hasHeadphonesSignal: snapshot.hasHeadphonesSignal,
             lastUpdated: .now
         )
-        routePlans = []
         updateRecommendation()
-        queueAutoUpload()
+
+        let trimmedDestination = destinationQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedDestination.isEmpty else {
+            routeStatus = "Movement mode set to \(mode.title). Enter a destination to calculate a route."
+            queueAutoUpload()
+            return
+        }
+
+        routeStatus = "Movement mode set to \(mode.title). Updating route..."
+        Task {
+            await planRoute()
+        }
     }
 
     func startCommute() {
@@ -325,11 +319,6 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
         }
     }
 
-    func saveBackendURL() {
-        uploadService.backendURLString = backendURL
-        uploadStatus = "Backend set to \(backendURL)"
-    }
-
     func uploadCurrentCommute() async {
         let payload = CommuteUpload(
             routeName: displayedRouteName,
@@ -359,19 +348,6 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
         } catch {
             await MainActor.run {
                 uploadStatus = "Save failed: \(error.localizedDescription)"
-            }
-        }
-    }
-
-    func fetchLatestCommute() async {
-        do {
-            let latest = try await uploadService.fetchLatest()
-            await MainActor.run {
-                uploadStatus = "Fetched: \(latest.routeName), ETA \(latest.eta)m"
-            }
-        } catch {
-            await MainActor.run {
-                uploadStatus = "No saved snapshot yet"
             }
         }
     }
@@ -632,7 +608,7 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
     }
 
     var routeDistanceText: String {
-        guard let meters = routePlans[safe: selectedRouteIndex]?.distanceMeters else { return "Demo" }
+        guard let meters = routePlans[safe: selectedRouteIndex]?.distanceMeters else { return "Not calculated" }
         let kilometers = meters / 1000
         return String(format: "%.1f km", kilometers)
     }

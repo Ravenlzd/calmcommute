@@ -330,16 +330,6 @@ struct HomeDashboardView: View {
                     .padding(.top, 4)
                 }
 
-                divider
-                    .padding(.vertical, 4)
-
-                Text("Laptop Sync")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
-
-                Text(viewModel.uploadStatus)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
             }
         }
     }

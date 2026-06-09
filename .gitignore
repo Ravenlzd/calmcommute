@@ -8,3 +8,11 @@ xcuserdata/
 # Swift build output
 .build/
 DerivedData/
+
+# Local secrets and SSH material
+.ssh/
+*.pem
+id_ed25519*
+*.key
+.calmcommute-dns-sd.pid
+.calmcommute-backend.pid

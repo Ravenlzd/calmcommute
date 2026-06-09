@@ -19,7 +19,6 @@ struct PrivacyControlsView: View {
         }
     }
 
-    
     private var controlsCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Permissions")
@@ -73,9 +72,6 @@ struct PrivacyControlsView: View {
             }
             .buttonStyle(.bordered)
 
-            Text(viewModel.uploadStatus)
-                .font(.footnote)
-                .foregroundStyle(AppTheme.ink.opacity(0.68))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)

@@ -1,114 +1,180 @@
 # CalmCommute
 
-CalmCommute is a SwiftUI starter app for a stress-aware smart commute companion. It is based on the provided brief and focuses on three things:
+CalmCommute is a SwiftUI demo app about privacy-aware, stress-aware commuting. It lets a user calculate a route, compare a calmer option, save trip history, control sensitive signal groups, and sync consented commute snapshots to a local laptop dashboard.
 
-- understanding commute stress signals
-- suggesting calmer routes or departure times
-- keeping sensitive history under the user's control
+The app is for course/demo review. It is not a production mobility, health, or tracking product.
 
-## What's included
+## Project Structure
 
-- an Xcode-ready app structure powered by `XcodeGen`
-- a SwiftUI dashboard demo with mock commute data
-- a reusable recommendation engine in plain Swift
-- a command-line demo you can run without Xcode
+- `App/` - app entry point, app icon assets, entitlements, and Info.plist.
+- `Views/` - SwiftUI screens for commute planning, history, and privacy controls.
+- `Shared/Models/` - commute snapshots, route plans, recommendations, and upload payloads.
+- `Shared/Services/` - recommendation logic, backend upload, and Bonjour backend discovery.
+- `Shared/ViewModels/` - dashboard state and app behavior.
+- `Backend/` - local Node.js laptop dashboard and upload storage.
+- `Demo/` - command-line recommendation demo.
+- `project.yml` - XcodeGen configuration.
 
-## Project structure
+## Requirements
 
-- `project.yml` generates the Xcode project
-- `App/` contains app entry setup
-- `Shared/` contains models, services, theme, and preview data
-- `Views/` contains the SwiftUI screens
-- `Demo/` contains a small terminal demo of the recommendation logic
+- macOS with Xcode installed.
+- iOS 17 simulator or device.
+- Node.js for the laptop backend.
+- XcodeGen is optional and only needed if regenerating the Xcode project from `project.yml`.
 
-## Open in Xcode
+## Build And Run The App
 
-1. Install Xcode.
-2. Install XcodeGen if needed: `brew install xcodegen`
-3. From this folder run: `xcodegen generate`
-4. Open `CalmCommute.xcodeproj`
-5. Build and run on an iPhone simulator
-
-## Run the local demo
-
-From the repo root:
+Open the project:
 
 ```bash
-swiftc Demo/CalmCommuteDemo.swift Shared/Models/CommuteSnapshot.swift Shared/Models/CommuteRecommendation.swift Shared/Services/CommuteRecommendationEngine.swift -o Demo/calmcommute-demo
-./Demo/calmcommute-demo
+open CalmCommute.xcodeproj
 ```
 
-## Run the laptop backend
-
-Start the backend from the repo root:
+Build from the terminal:
 
 ```bash
-node Backend/server.js
+xcodebuild -project CalmCommute.xcodeproj -scheme CalmCommute -configuration Debug -destination 'generic/platform=iOS Simulator' build
 ```
 
-Open the dashboard on your Mac:
+Run from Xcode by selecting the `CalmCommute` scheme and an iPhone simulator or device.
+
+## Run The Backend
+
+Run the backend before opening the iOS app if you want uploads to appear in the laptop dashboard.
+
+Recommended for the final demo on a physical iPhone:
+
+```bash
+Scripts/start-network-backend.sh
+```
+
+This starts the Node backend, exposes the dashboard at `http://localhost:8080`, and advertises `_calmcommute._tcp` from the Mac so the iPhone app can discover it automatically on the same Wi-Fi network.
+
+Confirm it is running:
+
+```bash
+curl -fsS http://127.0.0.1:8080/api/health
+```
+
+Open the dashboard:
 
 ```text
 http://localhost:8080
 ```
 
-The terminal also prints a `Phone URL`, for example `http://192.168.1.20:8080`. Put that URL into the app under `Privacy > Laptop Backend`, then tap `Save backend address`.
+Stop the backend and Bonjour advertisement:
 
-On the iPhone, calculate a route and tap `Save` in the commute screen. The laptop dashboard will show the latest consented payload.
+```bash
+Scripts/stop-network-backend.sh
+```
 
-## Notes
+If you want to keep the Bonjour advertisement in the foreground while testing, use:
 
-- The current app uses mock data so the UI is stable and demo-ready.
-- The brief mentions location, motion, HealthKit, Bluetooth, and communication signals. Permission copy and placeholders are included, but live integrations are intentionally not wired yet.
-- Data handling is designed around local storage and user-controlled deletion, matching the brief's local cache requirement.
+```bash
+Scripts/run-network-backend.sh
+```
 
-## Data which can be gathered using the app
-- Precise location history
-- Reveals home, university, workplace, routines, religion, nightlife, doctor visits, and who the user may spend time with.
-- Motion and activity patterns
-- Shows whether the user walks, drives, cycles, is stationary, or is likely stuck in traffic.
+Keep that terminal open. Press `Ctrl+C` when finished.
 
-- Bluetooth surroundings
-- Nearby car systems, headphones, smartwatch, campus devices, or repeated devices can imply who the user is with and whether they’re commuting alone.
+Start the backend directly with Node:
 
-- Wi‑Fi network history
-Seen SSIDs can expose home, dorm, office, favorite cafes, and frequently visited places.
+```bash
+node Backend/server.js
+```
 
-- Battery state and charging habits
-Can reveal when the user is home, in a car, asleep, or following a routine.
+No `npm install` step is required because the backend only uses built-in Node modules.
 
-- Device language, locale, timezone shifts
-Can hint at nationality, travel behavior, and movement across places.
+Open the dashboard:
 
-- Calendar access
-Class schedules, meetings, deadlines, commute destinations, and daily routines.
+```text
+http://localhost:8080
+```
 
-- Contacts
-Social graph, close relationships, emergency contacts, likely home/work links.
+The direct Node run also tries to advertise Bonjour with `dns-sd`. Keep the phone and laptop on the same Wi-Fi network and allow iOS Local Network access if prompted.
 
-- Notifications metadata
-Not necessarily full message content, but which apps notify most, when, and how often can reveal habits and stress periods.
+Useful backend endpoints:
 
-- Music listening behavior
-Mood, activity, commute start times, emotional patterns, and recurring daily rhythms.
+- `GET /` - dashboard page.
+- `GET /api/health` - backend health check.
+- `GET /api/latest` - latest uploaded commute payload.
+- `GET /api/uploads` - all stored uploads.
+- `POST /api/commutes` - save a commute payload.
+- `DELETE /api/uploads` - clear dashboard uploads.
 
-- Health data
-Heart rate, walking steadiness, sleep timing, stress indicators, and changes tied to commute conditions.
+Uploads are stored in `Backend/uploads.json`.
 
-- Microphone context
-Ambient noise can suggest traffic, train stations, classrooms, crowds, or conversation presence.
+### If The Phone Dashboard Is Empty
 
-- Camera or photo metadata
-Timestamps and locations in photos can reinforce routine tracking.
+1. Start the backend with `Scripts/start-network-backend.sh`.
+2. Confirm the Mac can see it:
 
-- Search and in-app interaction behavior
-What routes are checked, what times are changed, how often the user hesitates, and which commute options they avoid.
+```bash
+curl -fsS http://127.0.0.1:8080/api/health
+```
 
-- Typing speed and tap behavior
-Can suggest stress, rushing, distraction, or motor patterns.
+3. Find the Mac Wi-Fi IP address:
 
-- IP address and coarse network location
-Another way to estimate where the user is, even without precise GPS.
+```bash
+ipconfig getifaddr en0
+```
 
-- Background usage times
-When the app wakes up, when the phone is unlocked, and when commute checks happen can reveal routine.
+4. On the iPhone, open `http://YOUR_MAC_IP:8080` in Safari. If it does not load, the phone cannot reach the Mac on the network.
+5. Confirm iOS Local Network access is allowed for CalmCommute, then restart the app and start a trip or change commute details to trigger a sync.
+
+Do not use `localhost` on a physical iPhone. On the phone, `localhost` points to the phone itself, not the Mac.
+
+## Course Server Copy
+
+If the professor-provided SSH aliases are installed in `~/.ssh/config`, copy the project to a course server with:
+
+```bash
+Scripts/deploy-to-course-server.sh nice
+Scripts/deploy-to-course-server.sh spy
+```
+
+The script uses SSH only for transfer. Private keys stay outside this repository.
+
+## Run The Command-Line Demo
+
+```bash
+swiftc Demo/CalmCommuteDemo.swift Shared/Models/CommuteSnapshot.swift Shared/Models/CommuteRecommendation.swift Shared/Services/CommuteRecommendationEngine.swift -o Demo/calmcommute-demo
+./Demo/calmcommute-demo
+rm Demo/calmcommute-demo
+```
+
+## Final Demo Checklist
+
+1. Start `Scripts/start-network-backend.sh`.
+2. Build and run the iOS app.
+3. On the Commute tab, search a destination and calculate a route.
+4. Switch between Current and Calmer route options.
+5. Change the stress level and confirm the recommendation text updates.
+6. Start and finish a trip, then verify it appears in History.
+7. Change the movement mode and confirm the route recalculates instead of falling back to an uncalculated distance.
+8. Open Privacy and toggle sensitive signal groups.
+9. Tap Delete commute data and confirm local history is cleared; if the backend is reachable, dashboard uploads are cleared too.
+10. Open `http://localhost:8080` to confirm backend upload and deletion behavior.
+
+## Scope Notes
+
+- Route search uses Apple MapKit where available.
+- Health, Bluetooth, motion, and location signals are limited to demo-safe app behavior and permission prompts.
+- The laptop backend is a local development dashboard. Do not expose it to the public internet.
+- `Backend/uploads.json` is local demo storage and should stay empty in source control.
+
+## Verification Commands
+
+Run these before delivery:
+
+```bash
+node --check Backend/server.js
+plutil -lint App/Info.plist App/CalmCommute.entitlements CalmCommute.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+xcodebuild -project CalmCommute.xcodeproj -scheme CalmCommute -configuration Debug -destination 'generic/platform=iOS Simulator' build
+```
+
+Optional backend smoke test while `node Backend/server.js` is running:
+
+```bash
+curl -fsS http://127.0.0.1:8080/api/health
+curl -fsS http://127.0.0.1:8080/api/uploads
+```
