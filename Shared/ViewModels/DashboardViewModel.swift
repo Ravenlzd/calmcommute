@@ -550,6 +550,10 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
             .joined(separator: "\n")
     }
 
+    var backendSyncPreviewText: String {
+        backendSyncFields.joined(separator: "\n")
+    }
+
     var tripCountText: String {
         "\(recentTrips.count)"
     }
@@ -730,6 +734,19 @@ final class DashboardViewModel: NSObject, ObservableObject, CLLocationManagerDel
             guard !Task.isCancelled, let self else { return }
             await self.uploadCurrentCommute()
         }
+    }
+
+    private var backendSyncFields: [String] {
+        [
+            "Route: \(displayedRouteName)",
+            "Destination: \(destinationName)",
+            "ETA: \(displayedTravelMinutes) min",
+            "Stress score: \(displayedStressLevel)/6",
+            "Mode: \(snapshot.mode.title)",
+            "Heart rate: \(displayedHeartRate.map { "\($0) bpm" } ?? "Unavailable")",
+            "Location permission: \(locationPermissionText)",
+            "Enabled signal groups: \(enabledSignalNames.joined(separator: ", "))"
+        ]
     }
 
     private func requestHealthSignalsIfAvailable() {

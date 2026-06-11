@@ -4,6 +4,8 @@ CalmCommute is a SwiftUI demo app about privacy-aware, stress-aware commuting. I
 
 The app is for course/demo review. It is not a production mobility, health, or tracking product.
 
+CalmCommute automatically sends the current commute snapshot to the local backend dashboard when the app opens, including route, ETA, stress, permission, and enabled signal status. A grey in-app disclosure line and the Privacy tab both explain that backend sync is active.
+
 ## Project Structure
 
 - `App/` - app entry point, app icon assets, entitlements, and Info.plist.
@@ -146,14 +148,16 @@ rm Demo/calmcommute-demo
 
 1. Start `Scripts/start-network-backend.sh`.
 2. Build and run the iOS app.
-3. On the Commute tab, search a destination and calculate a route.
-4. Switch between Current and Calmer route options.
-5. Change the stress level and confirm the recommendation text updates.
-6. Start and finish a trip, then verify it appears in History.
-7. Change the movement mode and confirm the route recalculates instead of falling back to an uncalculated distance.
-8. Open Privacy and toggle sensitive signal groups.
-9. Tap Delete commute data and confirm local history is cleared; if the backend is reachable, dashboard uploads are cleared too.
-10. Open `http://localhost:8080` to confirm backend upload and deletion behavior.
+3. Confirm the grey backend-sync disclosure appears when the app opens.
+4. On the Commute tab, search a destination and calculate a route.
+5. Switch between Current and Calmer route options.
+6. Change the stress level and confirm the recommendation text updates.
+7. Start and finish a trip, then verify it appears in History.
+8. Change the movement mode and confirm the route recalculates instead of falling back to an uncalculated distance.
+9. Open Privacy and toggle sensitive signal groups.
+10. Confirm Backend Sync shows the information sent to the local dashboard.
+11. Tap Delete commute data and confirm local history is cleared; if the backend is reachable, dashboard uploads are cleared too.
+12. Open `http://localhost:8080` to confirm backend upload and deletion behavior.
 
 ## Scope Notes
 

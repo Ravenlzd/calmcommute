@@ -7,6 +7,7 @@ struct PrivacyControlsView: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 18) {
+                    backendSyncCard
                     controlsCard
                 }
                 .padding(.horizontal, 18)
@@ -17,6 +18,41 @@ struct PrivacyControlsView: View {
             .navigationTitle("Privacy")
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    private var backendSyncCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Label("Backend Sync", systemImage: "arrow.triangle.2.circlepath")
+                .font(.title3.weight(.bold))
+                .foregroundStyle(AppTheme.ink)
+
+            Text("Commute information is automatically sent to the local backend dashboard so it can show the latest route, stress, permission, and signal status.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Information sent")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AppTheme.secondaryText)
+
+                Text(viewModel.backendSyncPreviewText)
+                    .font(.footnote.monospaced())
+                    .foregroundStyle(AppTheme.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(AppTheme.mist)
+                    )
+            }
+
+            Label(viewModel.uploadStatus, systemImage: "arrow.triangle.2.circlepath")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .background(cardBackground)
     }
 
     private var controlsCard: some View {

@@ -4,23 +4,36 @@ struct ContentView: View {
     @ObservedObject var viewModel: DashboardViewModel
 
     var body: some View {
-        TabView {
-            HomeDashboardView(viewModel: viewModel)
-                .tabItem {
-                    Label("Commute", systemImage: "car.fill")
-                }
+        VStack(spacing: 0) {
+            Text("Commute information is automatically sent to the backend dashboard.")
+                .font(.caption)
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(AppTheme.panel)
 
-            TripHistoryView(viewModel: viewModel)
-                .tabItem {
-                    Label("History", systemImage: "clock.arrow.circlepath")
-                }
+            TabView {
+                HomeDashboardView(viewModel: viewModel)
+                    .tabItem {
+                        Label("Commute", systemImage: "car.fill")
+                    }
 
-            PrivacyControlsView(viewModel: viewModel)
-                .tabItem {
-                    Label("Privacy", systemImage: "lock.shield")
-                }
+                TripHistoryView(viewModel: viewModel)
+                    .tabItem {
+                        Label("History", systemImage: "clock.arrow.circlepath")
+                    }
+
+                PrivacyControlsView(viewModel: viewModel)
+                    .tabItem {
+                        Label("Privacy", systemImage: "lock.shield")
+                    }
+            }
+            .tint(AppTheme.ink)
         }
-        .tint(AppTheme.ink)
+        .task {
+            await viewModel.startAutomaticUpdates()
+        }
     }
 }
 
